@@ -1,13 +1,13 @@
-#include <Wire.h> // Inkluderer Wire-biblioteket
-#include "MAX30100_PulseOximeter.h" // Inkluderer Max30100_PulseOximeter-biblioteket
-#include "OakOLED.h" // Inkluderer OakOLED-biblioteket
+#include <Wire.h> // Includes the Wire library
+#include "MAX30100_PulseOximeter.h" // Includes the Max30100_PulseOximeter library
+#include "OakOLED.h" // Includes the OakOLED library
 
-#define REPORTING_PERIOD_MS     1000 // Definer REPORTING_PERIOD_MS som 1000
+#define REPORTING_PERIOD_MS     1000 // Define REPORTING_PERIOD_MS as 1000
 
-// Opprett et OLED-objekt
+// Create an OLED object
 OakOLED oled;
 
-// Opprett et bitmap-bilde for et hjerte
+// Create a bitmap image of a heart
 const unsigned char bitmap[] PROGMEM = 
 {
 0x00, 0x00, 0x00, 0x00, 0x01, 0x80, 0x18, 0x00, 0x0f, 0xe0, 0x7f, 0x00, 0x3f, 0xf9, 0xff, 0xc0,
@@ -19,13 +19,13 @@ const unsigned char bitmap[] PROGMEM =
 0x00, 0x0f, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
 
-// Opprett et PulseOximeter-objekt
+// Create a PulseOximeter object
 PulseOximeter pox;
 
-// Tid da den siste pulsen ble oppdaget
+// Time of the last report
 uint32_t tsLastReport = 0;
 
-// Callback-rutine som blir utført når et puls blir oppdaget
+// Callback routine that runs when a beat is detected
 void onBeatDetected() {
   oled.drawBitmap(60, 20, bitmap, 28, 28, 1);
   oled.display();
@@ -34,49 +34,49 @@ void onBeatDetected() {
 void setup() {
   Serial.begin(9600);
 
-  Serial.println("Initierer pulsoximeter...");
+  Serial.println("Starting pulse oximeter...");
 
-  oled.begin();  // Initialiser oled-objektet
+  oled.begin();  // Initialise the OLED object
   oled.clearDisplay();
   oled.setTextSize(1);
   oled.setTextColor(1);
   oled.setCursor(0, 0);
 
-  oled.println("Initierer pulsoximeter...");
+  oled.println("Starting pulse oximeter...");
   oled.display();
 
-  // Initialiser sensor
+  // Initialise the sensor
   if (!pox.begin()) {
-    Serial.println("FEILET");
+    Serial.println("FAILED");
 
     oled.clearDisplay();
     oled.setTextSize(1);
     oled.setTextColor(1);
     oled.setCursor(0, 0);
-    oled.println("FEILET");
+    oled.println("FAILED");
     oled.display();
 
     for (;;);
   } else {
-    Serial.println("LYKKES");
+    Serial.println("SUCCESS");
     oled.clearDisplay();
     oled.setTextSize(1);
     oled.setTextColor(1);
     oled.setCursor(0, 0);
-    oled.println("LYKKES");
+    oled.println("SUCCESS");
     oled.display();
 
-    // Konfigurer sensor til å bruke 7.6mA for LED-drive
+    // Configure the sensor to use 7.6mA for the LED drive
     pox.setIRLedCurrent(MAX30100_LED_CURR_7_6MA);
-    // Registrer en callback-rutine
+    // Register a callback routine
     pox.setOnBeatDetectedCallback(onBeatDetected);
   }
 }
 
 void loop() {
-  // Les fra sensoren
+  // Read from the sensor
   pox.update();
-  // Hent oppdaterte hjertefrekvens- og SpO2-nivåer
+  // Fetch updated heart rate and SpO2 levels
   if (millis() - tsLastReport > REPORTING_PERIOD_MS) {
     Serial.print(pox.getHeartRate());
     Serial.print(",");
@@ -87,7 +87,7 @@ void loop() {
     oled.setTextSize(1);
     oled.setTextColor(1);
     oled.setCursor(0, 0);
-    oled.println("Hjertefrekvens:");
+    oled.println("Heart rate:");
     oled.setCursor(0, 10);
     oled.print(pox.getHeartRate());
     oled.print(" bpm");

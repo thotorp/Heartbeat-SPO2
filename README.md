@@ -19,10 +19,7 @@ shows them on a small OLED display.
 - The readings are updated once a second.
 - A heart is drawn on the display for every detected beat.
 - The same readings go to the serial port at 9600 baud, for example `72.00,97%`.
-- At start the display shows `LYKKES` when the sensor is found and `FEILET` when it is not.
-
-The text on the display and the comments in the code are in Norwegian.
-*Hjertefrekvens* means heart rate.
+- At start the display shows `SUCCESS` when the sensor is found and `FAILED` when it is not.
 
 ## Wiring
 
